@@ -208,7 +208,8 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   (was U+202F, a space) ended the word, so macOS replaced `hc` while ViKey was replacing it too (8/8 in the typing
   test). Now ǂ (U+01C2, a letter). Tried: U+2800 also triggers it; U+3164 (invisible letter) breaks the address
   bar (Chrome ignores it and puts its suggestion back). Checked in Chrome: textarea + address bar, 0 and 8 ms.
-  Not checked: Safari, Firefox, other Chromium browsers' address bars.
+  User confirmed `hc` in Chrome on v1.0.14 (installed by in-app update, 2026-12-02). Not checked: Safari, Firefox,
+  other Chromium browsers' address bars.
 - Shipped 2026-11-28 (v1.0.13): editing gõ tắt in Settings (user confirmed the list scrolls). Checked with a harness on a test copy in Google Drive
   (add/update/stale-update conflict/remove): same inode and Drive item ID, CRLF and no final newline kept, Drive
   reported it uploaded. Not checked: the cloud copy itself (the Drive connector is another account), the sheet UI
