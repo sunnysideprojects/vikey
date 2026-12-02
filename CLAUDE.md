@@ -70,14 +70,16 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
 - `bash build.sh` / `bash build.sh --install` — universal build, sign (the "ViKey Code Signing" certificate if the
   keychain has it, else ad-hoc; `VIKEY_SIGN_IDENTITY=<sha1|->` overrides), copy to /Applications. `--install` keeps
   the Accessibility grant when the designated requirement is unchanged, else `tccutil reset` + re-prompt.
-- `bash scripts/typing-test.sh [--delay MS] [--app BUNDLE_ID] [cases.tsv]` — end-to-end typing test (~30 s, needs
+- `bash scripts/typing-test.sh [--delay MS] [--app BUNDLE_ID] [--macros FILE] [cases.tsv]` — end-to-end typing test (~30 s, needs
   the signing certificate and an unlocked screen; hands off the keyboard and mouse). Builds ViKey with
   `-DTYPING_TEST` into `.build/typing-test`, bundles `build/ViKeyTest.app` with the same bundle ID and certificate
   (so it shares the installed app's Accessibility grant), quits the installed ViKey, runs it via `open -W`, then
   deletes it and reopens the installed app. The test build posts real key events at the HID level (they pass the
   tap like keyboard keys) into a window of its own, or with `--app` into the focused field of that app (read back
   with ⌘A ⌘C, clipboard restored; Return sends in chat apps!). Settings are forced in memory only (defaults,
-  macros off; `testing` blocks applySettings and smart switch). Aborts if the focus moves. Claude can run it: it
+  macros off unless `--macros ukmacro.txt`; `testing` blocks applySettings and smart switch). `{CMDL}` in the keys
+  presses ⌘L (browser address bar); Chrome only inline-autocompletes URLs that were typed, so type one first
+  (`{CMDL}localhost:8765/{RET}`) and check a control case reads back the whole URL. Aborts if the focus moves. Claude can run it: it
   needs no permission for Claude's shell. The test code must never be in release builds (it would let anything
   that can launch ViKey type into other apps with its Accessibility grant); `strings` on the release binary shows
   no `--typing-test`. The very first run after adding it typed nothing (new bundle not trusted yet?); it now
@@ -199,8 +201,14 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   4 ms `usleep` after each synthetic key inside the tap callback (keeps the order, blocks typing briefly); global
   (c) "Chỉ dùng ở thanh địa chỉ…" under the browser fix: asks AX whether the focused element has an AXWebArea
   ancestor (30 ms budget, cached until click/Return/Tab/Esc/arrow/⌘⌃⌥ combo/app switch; no answer = keep the
-  U+202F trick). Not checked against Chrome's AX tree yet (Claude's shell has no Accessibility permission).
+  throwaway-char trick). Not checked against Chrome's AX tree yet (Claude's shell has no Accessibility permission).
 - Abbreviations (gõ tắt) with the user's ukmacro.txt on Google Drive: user confirmed working 2026-11-24.
+- Fixed 2026-12-02 (not released yet): `hc` + space → `hoặcặc` in Chrome web pages. The user has the same
+  shortcuts in ukmacro.txt and in macOS Text Replacements (`hc`, `dc`, `k0`…). The browser fix's throwaway char
+  (was U+202F, a space) ended the word, so macOS replaced `hc` while ViKey was replacing it too (8/8 in the typing
+  test). Now ǂ (U+01C2, a letter). Tried: U+2800 also triggers it; U+3164 (invisible letter) breaks the address
+  bar (Chrome ignores it and puts its suggestion back). Checked in Chrome: textarea + address bar, 0 and 8 ms.
+  Not checked: Safari, Firefox, other Chromium browsers' address bars.
 - Shipped 2026-11-28 (v1.0.13): editing gõ tắt in Settings (user confirmed the list scrolls). Checked with a harness on a test copy in Google Drive
   (add/update/stale-update conflict/remove): same inode and Drive item ID, CRLF and no final newline kept, Drive
   reported it uploaded. Not checked: the cloud copy itself (the Drive connector is another account), the sheet UI

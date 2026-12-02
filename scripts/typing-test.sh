@@ -1,7 +1,7 @@
 #!/bin/bash
 # End-to-end typing test: types real key events through a test build of ViKey and checks the text.
 #
-#   bash scripts/typing-test.sh [--delay MS] [--app BUNDLE_ID] [cases.tsv]
+#   bash scripts/typing-test.sh [--delay MS] [--app BUNDLE_ID] [--macros ukmacro.txt] [cases.tsv]
 #
 # Builds ViKey with -DTYPING_TEST (the test code is never in release builds), signs it with the
 # "ViKey Code Signing" certificate so it shares the installed app's Accessibility grant, quits the
@@ -11,6 +11,7 @@
 # instead (put the caret in an empty field first, e.g. a <textarea> in Chrome; Return in a chat app
 # sends!). The field is read back with ⌘A ⌘C; the clipboard is restored afterwards.
 # --delay is the pause between keys (default 8 ms); 0 is as fast as the system takes them.
+# --macros turns abbreviations on with that file (they are off otherwise).
 # Don't touch the keyboard or mouse while it runs: a focus change aborts the run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,6 +24,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --delay) ARGS+=(--delay "${2:?}"); shift 2 ;;
     --app) ARGS+=(--app "${2:?}"); shift 2 ;;
+    --macros) ARGS+=(--macros "$(cd "$(dirname "${2:?}")" && pwd)/$(basename "$2")"); shift 2 ;;
     -*) die "unknown option $1" ;;
     *) CASES="$1"; shift ;;
   esac

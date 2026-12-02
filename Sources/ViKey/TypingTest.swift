@@ -12,11 +12,13 @@ import ViKeyCore
 ///
 ///     --typing-test <cases.tsv> --out <results.tsv> [--app <bundle id>] [--delay <ms>]
 ///
-/// Cases: `method<TAB>keys<TAB>expected`, `#` comments. In keys `{BS}` `{ESC}` `{RET}` `{TAB}`;
+/// Cases: `method<TAB>keys<TAB>expected`, `#` comments. In keys `{BS}` `{ESC}` `{RET}` `{TAB}` `{CMDL}` (⌘L);
 /// in both columns `␣` is a space and `⏎` a newline.
 final class TypingTest {
     enum Key: Equatable {
         case char(Character), backspace, escape, ret, tab
+        /// ⌘L: focus a browser's address bar (with `--app`).
+        case addressBar
     }
 
     struct Case {
@@ -32,6 +34,8 @@ final class TypingTest {
         var outURL: URL
         var appID: String?
         var delayMs = 8
+        /// Abbreviation file (ukmacro.txt format); without it abbreviations stay off.
+        var macrosURL: URL?
     }
 
     /// Main thread: force the test settings for a case and forget the word state.
@@ -60,6 +64,7 @@ final class TypingTest {
         var o = Options(casesURL: URL(fileURLWithPath: cases), outURL: URL(fileURLWithPath: out))
         o.appID = value("--app")
         if let d = value("--delay").flatMap(Int.init) { o.delayMs = max(0, d) }
+        o.macrosURL = value("--macros").map { URL(fileURLWithPath: $0) }
         return o
     }
 
@@ -238,6 +243,7 @@ final class TypingTest {
         case .escape: post(code: 53, char: "\u{1B}", flags: [])
         case .ret: post(code: 36, char: "\r", flags: [])
         case .tab: post(code: 48, char: "\t", flags: [])
+        case .addressBar: postShortcut(37); usleep(200_000)
         case .char(let ch):
             guard let (code, shift) = Self.keyCode(ch) else { return }
             post(code: code, char: ch, flags: shift ? .maskShift : [])
@@ -307,7 +313,7 @@ final class TypingTest {
     private static func parseKeys(_ s: String, line: Int) throws -> [Key] {
         var keys: [Key] = []
         var rest = Substring(s)
-        let named: [String: Key] = ["{BS}": .backspace, "{ESC}": .escape, "{RET}": .ret, "{TAB}": .tab]
+        let named: [String: Key] = ["{BS}": .backspace, "{ESC}": .escape, "{RET}": .ret, "{TAB}": .tab, "{CMDL}": .addressBar]
         while let ch = rest.first {
             if ch == "{", let end = rest.firstIndex(of: "}") {
                 let name = String(rest[...end])

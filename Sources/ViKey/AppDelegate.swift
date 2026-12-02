@@ -69,10 +69,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     #if TYPING_TEST
     /// `--typing-test cases.tsv --out results.tsv`: type the cases through the tap, write the
-    /// results, quit. Settings are forced in memory only (defaults, macros off), never stored.
+    /// results, quit. Settings are forced in memory only (defaults; abbreviations off unless
+    /// `--macros file`), never stored.
     private func runTypingTest(_ options: TypingTest.Options) {
         testing = true
         let test = TypingTest(options: options)
+        let macros = options.macrosURL.flatMap { try? Data(contentsOf: $0) }.map(MacroTable.init(data:))
         test.status = { [unowned self] in (keyTap.isRunning, lexicon.isReady) }
         test.prepare = { [unowned self] method in
             engine.method = method
@@ -82,7 +84,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyTap.englishRestore = true
             keyTap.escRevert = true
             keyTap.backspaceResume = true
-            keyTap.macroEnabled = false
+            keyTap.macros = macros ?? MacroTable()
+            keyTap.macroEnabled = macros != nil
             keyTap.resetWord()
         }
         test.run { failures in exit(failures == 0 ? 0 : 1) }

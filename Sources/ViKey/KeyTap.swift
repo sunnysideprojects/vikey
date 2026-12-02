@@ -23,6 +23,7 @@ final class KeyTap {
 
     private static let backspaceKey: CGKeyCode = 51
     private static let spaceKey: CGKeyCode = 49
+    private static let throwaway = "\u{01C2}"  // ǂ, see `replace`
 
     let engine: Engine
     var enabled = true
@@ -326,8 +327,12 @@ final class KeyTap {
         if browserFix && deletes > 0, let id = frontBundleID, Self.browsers.contains(id), !focusInWebPage() {
             // Address bars keep an autocomplete suggestion selected after the caret; a backspace
             // would delete the suggestion instead of our character. Typing a throwaway char first
-            // replaces the suggestion, then we delete it along with the rest.
-            postText("\u{202F}", keyCode: keyCode, slow: slow, proxy: proxy)
+            // replaces the suggestion, then we delete it along with the rest. It must be a letter:
+            // anything that ends a word (U+202F before, or a symbol) makes macOS Text Replacement
+            // fire on the old text in web pages, and with the same shortcut in ViKey's abbreviations
+            // both expand (`hc` -> `hoặcặc`). An invisible letter (U+3164) is ignored by the address
+            // bar, which then puts its suggestion back. ǂ (U+01C2) is in no URL; one backspace.
+            postText(Self.throwaway, keyCode: keyCode, slow: slow, proxy: proxy)
             deletes += 1
         }
         for _ in 0..<deletes { postKey(Self.backspaceKey, slow: slow, proxy: proxy) }
