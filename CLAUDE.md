@@ -109,7 +109,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   `main`, MIT (font OFL, SSP logo all rights reserved; see LICENSE). `origin` uses the SSH host alias
   `github.com-personal` (personal key, account nhatnx); `gh` is logged in as nhatnx.
 - Never commit `ukmacro.txt` (the user's personal abbreviations, gitignored), `build/`, `dist/`.
-- Releases (latest v1.0.13, 2026-11-28): `scripts/release.sh X.Y.Z changes.md [--dry-run]`. changes.md is the
+- Releases (latest v1.0.14, 2026-12-02): `scripts/release.sh X.Y.Z changes.md [--dry-run]`. changes.md is the
   release-specific part of the notes in Vietnamese (one-line summary + `## Thay đổi` bullets); write it in the
   scratchpad, not the repo. The script checks (on main, clean, in sync with origin, tag free, version newer), bumps
   `CFBundleShortVersionString` and `CFBundleVersion` (+1), runs build.sh, zips to `dist/ViKey-X.Y.Z.zip`, writes
@@ -203,7 +203,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   ancestor (30 ms budget, cached until click/Return/Tab/Esc/arrow/⌘⌃⌥ combo/app switch; no answer = keep the
   throwaway-char trick). Not checked against Chrome's AX tree yet (Claude's shell has no Accessibility permission).
 - Abbreviations (gõ tắt) with the user's ukmacro.txt on Google Drive: user confirmed working 2026-11-24.
-- Fixed 2026-12-02 (not released yet): `hc` + space → `hoặcặc` in Chrome web pages. The user has the same
+- Fixed 2026-12-02 (v1.0.14): `hc` + space → `hoặcặc` in Chrome web pages. The user has the same
   shortcuts in ukmacro.txt and in macOS Text Replacements (`hc`, `dc`, `k0`…). The browser fix's throwaway char
   (was U+202F, a space) ended the word, so macOS replaced `hc` while ViKey was replacing it too (8/8 in the typing
   test). Now ǂ (U+01C2, a letter). Tried: U+2800 also triggers it; U+3164 (invisible letter) breaks the address
