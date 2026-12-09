@@ -7,3 +7,4 @@ __pycache__/
 # Personal abbreviation table (pick your own file from the menu)
 ukmacro.txt
 dist/
+CLAUDE.local.md
