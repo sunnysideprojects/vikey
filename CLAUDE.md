@@ -1,5 +1,7 @@
 # ViKey — context for Claude Code
 
+Machine- and account-specific notes for the maintainer's Mac live in `CLAUDE.local.md` (git-ignored).
+
 UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, macOS 13+), no Xcode project.
 
 ## How it works
@@ -56,7 +58,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   `ViKeyApp.swift` (@main), `TypingTest.swift` (end-to-end typing test, only compiled with `-DTYPING_TEST`, see
   Commands).
 - `Resources/` — Info.plist, `AppIcon.icns`, the SSP logo and Bricolage font (OFL), copied into Contents/Resources by
-  build.sh. Brand source: ~/Documents/Workplace/SSP/brand (BRAND-BOOK.md, tokens/tokens.json).
+  build.sh. Brand source: the Sunny Side Projects brand book and tokens (local path in CLAUDE.local.md).
 - `scripts/` — `build-icon.sh` + `make-icon.swift` (app icon), `frame-screenshots.swift` (README screenshot),
   `make-signing-cert.sh` (one-time signing certificate, see Repo and releases), `release.sh` + `appcast.py` (GitHub release and Sparkle feed, see below),
   `typing-test.sh` + `typing-cases.tsv` (end-to-end typing test).
@@ -85,8 +87,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   with ⌘A ⌘C, clipboard restored; Return sends in chat apps!). Settings are forced in memory only (defaults,
   macros off unless `--macros ukmacro.txt`; `testing` blocks applySettings and smart switch). `{CMDL}` in the keys
   presses ⌘L (browser address bar); Chrome only inline-autocompletes URLs that were typed, so type one first
-  (`{CMDL}localhost:8765/{RET}`) and check a control case reads back the whole URL. Aborts if the focus moves. Claude can run it: it
-  needs no permission for Claude's shell. The test code must never be in release builds (it would let anything
+  (`{CMDL}localhost:8765/{RET}`) and check a control case reads back the whole URL. Aborts if the focus moves. The test code must never be in release builds (it would let anything
   that can launch ViKey type into other apps with its Accessibility grant); `strings` on the release binary shows
   no `--typing-test`. The very first run after adding it typed nothing (new bundle not trusted yet?); it now
   fails early with an error when the tap is not running or posting is not allowed.
@@ -98,10 +99,9 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   `bash scripts/build-icon.sh [label]` regenerates `Resources/AppIcon.icns` and `docs/vikey-icon.png` (256 px); the
   output is deterministic, both files are checked in. Info.plist has `CFBundleIconFile = AppIcon`.
 - Screenshot: capture windows with `screencapture -x -l <windowID>` (keeps the shadow; find the ID with
-  `CGWindowListCopyWindowInfo`, owner "ViKey": About is layer 0, the open menu is a non-zero layer). Claude has Screen
-  Recording permission (granted 2026-11-24). The computer-use tools cannot target ViKey (LSUIElement, not in the app
-  index), so for the menu run a small poller that captures the first ViKey window with layer != 0 and ask the user to
-  click the menu bar item. Menus come out grey (no vibrancy backdrop); that is expected. The status menu follows the
+  `CGWindowListCopyWindowInfo`, owner "ViKey": About is layer 0, the open menu is a non-zero layer; needs Screen
+  Recording permission). For the menu, run a small poller that captures the first ViKey window with layer != 0 while
+  someone clicks the menu bar item (ViKey is LSUIElement, so UI automation tools often cannot target it). Menus come out grey (no vibrancy backdrop); that is expected. The status menu follows the
   system appearance even when ViKey runs with `-NSRequiresAquaSystemAppearance YES`, so capture About in the same mode
   (the 2026-11-27 screenshot is dark: short menu + About). A locked screen makes every
   capture black (check `CGSSessionScreenIsLocked`); then a temporary in-app hook that `cacheDisplay`s the window's
@@ -112,8 +112,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
 
 ## Repo and releases
 - Public repo: https://github.com/sunnysideprojects/vikey (org `sunnysideprojects` = Sunny Side Projects), branch
-  `main`, MIT (font OFL, SSP logo all rights reserved; see LICENSE). `origin` uses the SSH host alias
-  `github.com-personal` (personal key, account nhatnx); `gh` is logged in as nhatnx.
+  `main`, MIT (font OFL, SSP logo all rights reserved; see LICENSE).
 - Never commit `ukmacro.txt` (the user's personal abbreviations, gitignored), `build/`, `dist/`.
 - Releases (latest v1.0.15, 2026-12-09): `scripts/release.sh X.Y.Z changes.md [--dry-run]`. changes.md is the
   release-specific part of the notes in Vietnamese (one-line summary + `## Thay đổi` bullets); write it in the
@@ -144,12 +143,11 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   (sole maintainer), not locked, no force push or deletion. Every change, CLAUDE.md notes included, goes through a
   branch + PR.
 - CI: `.github/workflows/ci.yml` on push to main / PRs (macos-latest): Python reference tests, build.sh, bundle checks.
-- Signing (since v1.0.10, 2026-11-27): self-signed "ViKey Code Signing" certificate in the user's
+- Signing (since v1.0.10, 2026-11-27): self-signed "ViKey Code Signing" certificate in the maintainer's
   login keychain (RSA 3072, 20 years, SHA-1 19FE4391…F8D4), created by `scripts/make-signing-cert.sh`. Designated
   requirement `identifier "dev.sunnysideprojects.vikey" and certificate root = H"19fe…"`, so TCC keeps the
   Accessibility grant across builds and updates (users coming from ≤ v1.0.9 re-grant once). Not trusted by the system
-  (`CSSMERR_TP_NOT_TRUSTED`): codesign only finds it by SHA-1, not by name. codesign's key access was allowed once
-  ("Always Allow", by the user). Only this Mac has the key; if it is lost, make a new one, change the pin in
+  (`CSSMERR_TP_NOT_TRUSTED`): codesign only finds it by SHA-1, not by name. Only the maintainer's Mac has the key; if it is lost, make a new one, change the pin in
   release.sh, and every user re-grants once. CI has no certificate and builds ad-hoc.
 - Not notarized: first launch is blocked by Gatekeeper (right-click → Open, or
   `xattr -dr com.apple.quarantine /Applications/ViKey.app`). Fixing that needs a paid Developer ID + notarization.
@@ -184,9 +182,6 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   (modern style puts oa/oe/uy on the 2nd).
 
 ## Status / open issues
-- Claude can build, install and launch on the user's Mac (Xcode + gh available); the user tests typing by hand.
-- On this macOS the status item has no window owned by ViKey in `CGWindowListCopyWindowInfo`; to check the menu bar
-  icon, capture the screen strip instead (`screencapture -x -R<x>,0,900,30`).
 - Shipped 2026-11-24: app icon, About window, gõ tắt, public repo, release v1.0.0, README logo + screenshot.
 - Shipped 2026-11-27 (v1.0.5): word-end English restore from the macOS Vietnamese dictionary; (v1.0.6) Esc
   revert; (v1.0.7) clipboard tools; (v1.0.8) fast-typing fallbacks (all off by default); (v1.0.9) Settings
@@ -200,7 +195,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
 - Built 2026-11-28: end-to-end typing test; 39 cases pass in its own window (8 ms and 0 ms between keys) and in
   TextEdit. Not run against Chrome/Electron apps yet (the fast-typing bugs were there).
 - Fixed (user confirmed 2026-11-16): fast typing dropped text ("làm" → "lm"; after deleting and retyping → "a2a2" /
-  "la2m"). User types VNI. Cause: synthetic text events used keycode 0 (= the A key, often still held when typing
+  "la2m"). Cause: synthetic text events used keycode 0 (= the A key, often still held when typing
   fast, so the app dropped them); now they reuse the keycode of the swallowed key. Also `engine.reset()` when the
   tap gets disabled by timeout. The "la2m" symptom was only a consequence: the screen lost a char the engine still
   had, so the retyped word looked invalid and mark keys passed through. If it ever comes back: find out which app,
@@ -211,10 +206,10 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   4 ms `usleep` after each synthetic key inside the tap callback (keeps the order, blocks typing briefly); global
   (c) "Chỉ dùng ở thanh địa chỉ…" under the browser fix: asks AX whether the focused element has an AXWebArea
   ancestor (30 ms budget, cached until click/Return/Tab/Esc/arrow/⌘⌃⌥ combo/app switch; no answer = keep the
-  throwaway-char trick). Not checked against Chrome's AX tree yet (Claude's shell has no Accessibility permission).
-- Abbreviations (gõ tắt) with the user's ukmacro.txt on Google Drive: user confirmed working 2026-11-24.
-- Fixed 2026-12-02 (v1.0.14): `hc` + space → `hoặcặc` in Chrome web pages. The user has the same
-  shortcuts in ukmacro.txt and in macOS Text Replacements (`hc`, `dc`, `k0`…). The browser fix's throwaway char
+  throwaway-char trick). Not checked against Chrome's AX tree yet.
+- Abbreviations (gõ tắt) with a ukmacro.txt on Google Drive: confirmed working 2026-11-24.
+- Fixed 2026-12-02 (v1.0.14): `hc` + space → `hoặcặc` in Chrome web pages, with the same
+  shortcut in ukmacro.txt and in macOS Text Replacements. The browser fix's throwaway char
   (was U+202F, a space) ended the word, so macOS replaced `hc` while ViKey was replacing it too (8/8 in the typing
   test). Now ǂ (U+01C2, a letter). Tried: U+2800 also triggers it; U+3164 (invisible letter) breaks the address
   bar (Chrome ignores it and puts its suggestion back). Checked in Chrome: textarea + address bar, 0 and 8 ms.
@@ -222,7 +217,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   other Chromium browsers' address bars.
 - Shipped 2026-11-28 (v1.0.13): editing gõ tắt in Settings (user confirmed the list scrolls). Checked with a harness on a test copy in Google Drive
   (add/update/stale-update conflict/remove): same inode and Drive item ID, CRLF and no final newline kept, Drive
-  reported it uploaded. Not checked: the cloud copy itself (the Drive connector is another account), the sheet UI
+  reported it uploaded. Not checked: the cloud copy itself, the sheet UI
   by hand, UniKey on Windows reading the edited file. Macro expansion is off in ViKey's own windows (KeyTap checks
   `frontBundleID`), so typing a key in the editor does not expand it.
 - Shipped 2026-12-09 (v1.0.15): hardened runtime + abbreviation filtering, after a security review. Checked before
