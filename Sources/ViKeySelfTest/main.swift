@@ -222,6 +222,15 @@ check("prefix dc.", String(table.isPrefix("dc.")), "false")
 var utf16 = Data([0xFF, 0xFE])
 utf16.append("x;y\nvs:với\n".data(using: .utf16LittleEndian)!)
 check("utf16", MacroTable(data: utf16).lookup("vs"), "với")
+// Control characters are never typed (Esc in vim, Ctrl codes in a terminal); over-long entries are left out.
+let hostile = MacroTable(entries: [("esc", "a\u{1B}dG\tb\u{3}\u{85}\u{2028}c"), ("all", "\u{1B}\u{7F}"),
+                                   ("long", String(repeating: "x", count: MacroTable.maxValueLength + 1)),
+                                   ("max", String(repeating: "y", count: MacroTable.maxValueLength))])
+check("control stripped", hostile.lookup("esc"), "adGbc")
+check("only control", hostile.lookup("all"), nil)
+check("too long", hostile.lookup("long"), nil)
+check("max length", hostile.lookup("max").map { String($0.count) }, String(MacroTable.maxValueLength))
+check("hostile count", String(hostile.count), "2")
 
 // Editing: the file comes back byte for byte, an edit touches only its own line, and a value the
 // user did not see (changed on another machine) is a conflict unless forced.
@@ -291,6 +300,10 @@ check("bad key colon", MacroDocument.problem(key: "a:b", value: "x"), "Phím t�
 check("bad key space", MacroDocument.problem(key: "a b", value: "x"), "Phím tắt không được có dấu cách.")
 check("bad newline", MacroDocument.problem(key: "ab", value: "x\ny"), "Không được xuống dòng.")
 check("ok key", MacroDocument.problem(key: " ab ", value: "x"), nil)
+check("bad control", MacroDocument.problem(key: "ab", value: "x\u{1B}y"), "Không được có ký tự điều khiển (Tab, Esc…).")
+check("bad tab key", MacroDocument.problem(key: "a\tb", value: "x"), "Phím tắt không được có dấu cách.")
+check("bad long", MacroDocument.problem(key: "ab", value: String(repeating: "x", count: MacroTable.maxValueLength + 1)),
+      "Nội dung dài quá \(MacroTable.maxValueLength) ký tự.")
 // NFD typed or pasted in: written as NFC, found again by its NFC form.
 doc = MacroDocument(data: Data())
 _ = doc.apply(.add(key: "đc", value: "đu\u{031B}o\u{031B}\u{0323}c"))

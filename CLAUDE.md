@@ -18,7 +18,10 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   words + the space/punctuation after each, ≤ 120 chars, trimmed at a word start); KeyTap uses it to step back into
   the previous word on backspace. Swift only; `typeLine` cases in the self-test check it stays equal to the screen.
 - `Sources/ViKeyCore/Macro.swift` — abbreviation table ("gõ tắt") in UniKey `ukmacro.txt` format (UTF-8/BOM/CRLF or
-  UTF-16, `;` comment lines, `key:value`). Swift only, not in the Python reference.
+  UTF-16, `;` comment lines, `key:value`). Control characters (Esc, Ctrl codes, Tab, C1, U+2028/9) are stripped
+  from values and values over `maxValueLength` (500) are left out: the file may be edited elsewhere (Google Drive),
+  and those would act as commands in vim/terminals or stall the tap. The editor refuses both (`problem`). Swift
+  only, not in the Python reference.
 - `Sources/ViKeyCore/MacroDocument.swift` — the same file kept line by line for the editor: encoding, BOM and each
   line's own ending stay byte for byte, an edit (`MacroEdit` add/update/remove) touches only its line, keeps "no
   final newline" (UniKey writes it that way), NFC. Each edit carries the value the user saw (`expected`): if the
@@ -68,7 +71,10 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
 - `swift run -c release ViKeySelfTest` — engine tests
 - `python3 reference/test_engine.py` — reference tests
 - `bash build.sh` / `bash build.sh --install` — universal build, sign (the "ViKey Code Signing" certificate if the
-  keychain has it, else ad-hoc; `VIKEY_SIGN_IDENTITY=<sha1|->` overrides), copy to /Applications. `--install` keeps
+  keychain has it, else ad-hoc; `VIKEY_SIGN_IDENTITY=<sha1|->` overrides) with the hardened runtime
+  (`--options runtime`, since 2026-12-09: DYLD_* variables ignored, so nothing can inject code into the process that
+  holds the Accessibility grant) and `Resources/ViKey.entitlements` (only `disable-library-validation`: the
+  self-signed certificate has no Team ID, and library validation refused Sparkle.framework), copy to /Applications. `--install` keeps
   the Accessibility grant when the designated requirement is unchanged, else `tccutil reset` + re-prompt.
 - `bash scripts/typing-test.sh [--delay MS] [--app BUNDLE_ID] [--macros FILE] [cases.tsv]` — end-to-end typing test (~30 s, needs
   the signing certificate and an unlocked screen; hands off the keyboard and mouse). Builds ViKey with

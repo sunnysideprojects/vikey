@@ -31,10 +31,25 @@ public struct MacroTable {
 
     public var isEmpty: Bool { count == 0 }
 
+    /// Longest expansion ViKey types, in characters; a longer entry is left out. Every character
+    /// is posted from inside the event tap, and macOS turns off a tap that takes too long.
+    public static let maxValueLength = 500
+
+    /// Control characters (Esc, Ctrl codes, Tab, C1) and line/paragraph separators would act as
+    /// commands in the app being typed into (vim, a terminal), not as text: never typed.
+    public static func isUntypable(_ s: Unicode.Scalar) -> Bool {
+        switch s.properties.generalCategory {
+        case .control, .lineSeparator, .paragraphSeparator: return true
+        default: return false
+        }
+    }
+
     private mutating func add(_ key: String, _ value: String) {
         let k = key.precomposedStringWithCanonicalMapping
         guard !k.isEmpty, exact[k] == nil else { return }
-        let v = value.precomposedStringWithCanonicalMapping
+        var v = value.precomposedStringWithCanonicalMapping
+        v.unicodeScalars.removeAll(where: Self.isUntypable)
+        guard !v.isEmpty, v.count <= Self.maxValueLength else { return }
         exact[k] = v
         let lo = k.lowercased()
         if folded[lo] == nil { folded[lo] = v }

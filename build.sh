@@ -31,10 +31,13 @@ cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/LICENSE-Spa
 IDENTITY="${VIKEY_SIGN_IDENTITY:-$(security find-identity -p codesigning 2>/dev/null | grep -F '"ViKey Code Signing"' | awk '{ print $2; exit }' || true)}"
 # Inside out: Sparkle's helpers, the framework, then the app. Sparkle refuses an update whose
 # signature does not match the running app, so all of it carries the same identity.
+# Hardened runtime (--options runtime): ViKey holds the Accessibility grant, so no other process may
+# load code into it (DYLD_INSERT_LIBRARIES and friends are ignored, no debugger attach). Its only
+# entitlement turns off library validation, which needs a Team ID (see Resources/ViKey.entitlements).
 for code in "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Versions/B/Updater.app" "$SPARKLE"; do
-  codesign --force --sign "${IDENTITY:--}" --preserve-metadata=entitlements "$code"
+  codesign --force --options runtime --sign "${IDENTITY:--}" --preserve-metadata=entitlements "$code"
 done
-codesign --force --sign "${IDENTITY:--}" "$APP"
+codesign --force --options runtime --entitlements Resources/ViKey.entitlements --sign "${IDENTITY:--}" "$APP"
 if [[ "${IDENTITY:--}" == "-" ]]; then
   echo "✓ $APP (ad-hoc signature: Accessibility must be granted again after every build)"
 else

@@ -156,6 +156,12 @@ public struct MacroDocument {
         if (k + value).unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
             return "Không được xuống dòng."
         }
+        if (k + value).unicodeScalars.contains(where: MacroTable.isUntypable) {
+            return "Không được có ký tự điều khiển (Tab, Esc…)."
+        }
+        if value.count > MacroTable.maxValueLength {
+            return "Nội dung dài quá \(MacroTable.maxValueLength) ký tự."
+        }
         return nil
     }
 

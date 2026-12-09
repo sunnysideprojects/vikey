@@ -60,8 +60,9 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Frameworks"
 ditto "$(dirname "$BIN")/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
-codesign --force --sign "$IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework" 2>/dev/null
-codesign --force --sign "$IDENTITY" "$APP" 2>/dev/null
+# Signed like a release (build.sh): hardened runtime, library validation off.
+codesign --force --options runtime --sign "$IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework" 2>/dev/null
+codesign --force --options runtime --entitlements Resources/ViKey.entitlements --sign "$IDENTITY" "$APP" 2>/dev/null
 
 echo "▸ Run $CASES (hands off the keyboard and mouse)"
 pkill -x ViKey 2>/dev/null || true
