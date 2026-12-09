@@ -1,7 +1,7 @@
 #!/bin/bash
 # Release ViKey on GitHub.
 #
-#   scripts/release.sh X.Y.Z changes.md            -> bump, build, commit, push, gh release
+#   scripts/release.sh X.Y.Z changes.md            -> bump, build, merge the bump as a PR, gh release
 #   scripts/release.sh X.Y.Z changes.md --dry-run  -> build the zip and notes only; leaves git untouched
 #
 # changes.md holds the release-specific part of the notes, in Vietnamese: a one-line summary, then
@@ -127,12 +127,31 @@ if $DRY_RUN; then
 fi
 
 # MARK: Publish
-echo "▸ Commit and push"
+# main takes changes only through pull requests, admins included (no review required): the bump goes
+# in as a PR that is merged right away, and the release is made on the merged commit, which must hold
+# exactly the files that were built.
+echo "▸ Bump through a pull request"
+BRANCH="release/$TAG"
+git switch -q -c "$BRANCH"
 git add "$PLIST"
 git commit -q -m "Bump version to $VERSION"
-BUMPED=false  # committed now: keep it
-git push -q origin main
+BUMPED=false  # committed now (on $BRANCH): keep it
+TREE="$(git rev-parse 'HEAD^{tree}')"
+git push -q -u origin "$BRANCH"
+gh pr create --base main --head "$BRANCH" --title "Bump version to $VERSION" \
+  --body "Release $TAG, opened and merged by scripts/release.sh." >/dev/null
+# GitHub may need a moment to work out that a fresh PR can be merged.
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  gh pr merge "$BRANCH" --squash --subject "Bump version to $VERSION" --body "" >/dev/null 2>&1 && break
+  [[ $attempt == 10 ]] && die "could not merge the PR for $BRANCH (you are on $BRANCH; merge it, then run gh release create by hand)"
+  sleep 3
+done
+git switch -q main
+git pull -q --ff-only origin main
+git branch -q -D "$BRANCH"
+git push -q origin --delete "$BRANCH" || true
 COMMIT="$(git rev-parse HEAD)"
+[[ "$(git rev-parse 'HEAD^{tree}')" == "$TREE" ]] || die "main after the merge differs from what was built; no release made"
 
 echo "▸ GitHub release"
 gh release create "$TAG" "$ZIP" "$APPCAST" --target "$COMMIT" --title "ViKey $VERSION" --notes-file "$NOTES"
