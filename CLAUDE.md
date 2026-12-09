@@ -224,7 +224,8 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
 - Shipped 2026-12-09 (v1.0.15): hardened runtime + abbreviation filtering, after a security review. Checked before
   release: typing test 39/39, local-feed update from a hardened 1.0.14 to a hardened 1.0.99 (user clicked Install:
   same signature, runtime flag kept, no quarantine, event tap running without re-granting). Not yet seen: the real
-  in-app update from v1.0.14 (not hardened) to v1.0.15 on the user's Mac.
+  in-app update from the published v1.0.14 (not hardened) to v1.0.15; the user's Mac already ran a hardened local
+  1.0.14 build at release time. Pushes to main bypass the branch rules (PR required, locked) as admin.
 - Known limits: no typing under Secure Input (password fields; shown with a lock in the menu bar), no restoring an old word after the caret moved, Unicode only.
 
 ## Conventions
