@@ -115,7 +115,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   `main`, MIT (font OFL, SSP logo all rights reserved; see LICENSE). `origin` uses the SSH host alias
   `github.com-personal` (personal key, account nhatnx); `gh` is logged in as nhatnx.
 - Never commit `ukmacro.txt` (the user's personal abbreviations, gitignored), `build/`, `dist/`.
-- Releases (latest v1.0.14, 2026-12-02): `scripts/release.sh X.Y.Z changes.md [--dry-run]`. changes.md is the
+- Releases (latest v1.0.15, 2026-12-09): `scripts/release.sh X.Y.Z changes.md [--dry-run]`. changes.md is the
   release-specific part of the notes in Vietnamese (one-line summary + `## Thay đổi` bullets); write it in the
   scratchpad, not the repo. The script checks (on main, clean, in sync with origin, tag free, version newer), bumps
   `CFBundleShortVersionString` and `CFBundleVersion` (+1), runs build.sh, zips to `dist/ViKey-X.Y.Z.zip`, writes
@@ -221,6 +221,10 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   reported it uploaded. Not checked: the cloud copy itself (the Drive connector is another account), the sheet UI
   by hand, UniKey on Windows reading the edited file. Macro expansion is off in ViKey's own windows (KeyTap checks
   `frontBundleID`), so typing a key in the editor does not expand it.
+- Shipped 2026-12-09 (v1.0.15): hardened runtime + abbreviation filtering, after a security review. Checked before
+  release: typing test 39/39, local-feed update from a hardened 1.0.14 to a hardened 1.0.99 (user clicked Install:
+  same signature, runtime flag kept, no quarantine, event tap running without re-granting). Not yet seen: the real
+  in-app update from v1.0.14 (not hardened) to v1.0.15 on the user's Mac.
 - Known limits: no typing under Secure Input (password fields; shown with a lock in the menu bar), no restoring an old word after the caret moved, Unicode only.
 
 ## Conventions
