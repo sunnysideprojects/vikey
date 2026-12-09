@@ -120,7 +120,8 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   scratchpad, not the repo. The script checks (on main, clean, in sync with origin, tag free, version newer), bumps
   `CFBundleShortVersionString` and `CFBundleVersion` (+1), runs build.sh, zips to `dist/ViKey-X.Y.Z.zip`, writes
   `dist/notes-X.Y.Z.md` (changes + install steps incl. the Gatekeeper workaround + SHA-256 + SSP endorsement line),
-  then commits "Bump version to X.Y.Z", pushes, runs `gh release create` on that commit and checks the tag and
+  then commits "Bump version to X.Y.Z" on `release/vX.Y.Z`, opens a PR and squash-merges it (main takes PRs only),
+  checks merged main has the built tree, runs `gh release create` on that commit and checks the tag and
   `releases/latest`. Info.plist is restored on any failure before the commit. Do a `--dry-run` first (no git or
   GitHub changes) and show the notes. The script refuses to build unless the keychain has the pinned certificate
   (`SIGNING_CERT_SHA1`) and checks the built app's requirement names it.
@@ -139,6 +140,9 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   http.server`; remove the default afterwards): 1.0.11 → 1.0.99 installed and relaunched, signature kept, no
   quarantine, event tap running without re-granting. The first try failed with "error extracting the archive":
   the disk was full. Releases ≤ v1.0.11 have no Sparkle and no appcast; v1.0.12 started the feed.
+- Branch protection on main (since 2026-12-09): pull request required for everyone, admins included; 0 approvals
+  (sole maintainer), not locked, no force push or deletion. Every change, CLAUDE.md notes included, goes through a
+  branch + PR.
 - CI: `.github/workflows/ci.yml` on push to main / PRs (macos-latest): Python reference tests, build.sh, bundle checks.
 - Signing (since v1.0.10, 2026-11-27): self-signed "ViKey Code Signing" certificate in the user's
   login keychain (RSA 3072, 20 years, SHA-1 19FE4391…F8D4), created by `scripts/make-signing-cert.sh`. Designated
@@ -225,7 +229,7 @@ UniKey-style Vietnamese input method for macOS. Menu bar app (Swift, SwiftPM, ma
   release: typing test 39/39, local-feed update from a hardened 1.0.14 to a hardened 1.0.99 (user clicked Install:
   same signature, runtime flag kept, no quarantine, event tap running without re-granting). Not yet seen: the real
   in-app update from the published v1.0.14 (not hardened) to v1.0.15; the user's Mac already ran a hardened local
-  1.0.14 build at release time. Pushes to main bypass the branch rules (PR required, locked) as admin.
+  1.0.14 build at release time.
 - Known limits: no typing under Secure Input (password fields; shown with a lock in the menu bar), no restoring an old word after the caret moved, Unicode only.
 
 ## Conventions
